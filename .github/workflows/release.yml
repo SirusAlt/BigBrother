@@ -1,0 +1,28 @@
+name: Build AddOn Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Create ZIP
+        run: |
+          zip -r BigBrother.zip BigBrother \
+            -x "*.bak" "*.git*" "*.DS_Store"
+
+      - name: Upload Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          gh release upload "$TAG" BigBrother.zip --clobber
